@@ -1,3 +1,5 @@
+package com.ingredient.entity;
+
 import java.time.Instant;
 import java.util.Objects;
 
@@ -45,7 +47,10 @@ public class StockMovement {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof StockMovement that)) return false;
-        return Objects.equals(id, that.id)  && type == that.type && Objects.equals(creationDatetime, that.creationDatetime) && Objects.equals(value, that.value);
+        return Objects.equals(id, that.id) &&
+                type == that.type &&
+                Objects.equals(creationDatetime, that.creationDatetime) &&
+                Objects.equals(value, that.value);
     }
 
     @Override

@@ -1,4 +1,4 @@
-
+package com.ingredient.entity;
 
 public class DishIngredient {
     private Dish dish;

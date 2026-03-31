@@ -1,6 +1,15 @@
-public class StockValue {
+package com.ingredient.dto;
+
+import com.ingredient.entity.Unit;
+
+public class StockValueDTO {
     private Double quantity;
     private Unit unit;
+
+    public StockValueDTO(Double quantity, Unit unit) {
+        this.quantity = quantity;
+        this.unit = unit;
+    }
 
     public Double getQuantity() {
         return quantity;
@@ -16,13 +25,5 @@ public class StockValue {
 
     public void setUnit(Unit unit) {
         this.unit = unit;
-    }
-
-    @Override
-    public String toString() {
-        return "StockValue{" +
-                "quantity=" + quantity +
-                ", unit=" + unit +
-                '}';
     }
 }

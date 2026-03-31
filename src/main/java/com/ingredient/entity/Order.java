@@ -1,3 +1,5 @@
+package com.ingredient.entity;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -40,20 +42,8 @@ public class Order {
         this.dishOrderList = dishOrderList;
     }
 
-    @Override
-    public String toString() {
-        return "Order{" +
-                "id=" + id +
-                "totalAmountWithoutVat=" + getTotalAmountWithoutVat() +
-                "totalAmountWithVat=" + getTotalAmountWithVat() +
-                ", reference='" + reference + '\'' +
-                ", creationDatetime=" + creationDatetime +
-                ", dishOrderList=" + dishOrderList +
-                '}';
-    }
-
-    Double getTotalAmountWithoutVat() {
-        if(dishOrderList == null) return null;
+    public Double getTotalAmountWithoutVat() {
+        if (dishOrderList == null) return null;
         double amount = 0.0;
         for (DishOrder dishOrder : dishOrderList) {
             amount = amount + dishOrder.getQuantity() * dishOrder.getDish().getPrice();
@@ -61,19 +51,33 @@ public class Order {
         return amount;
     }
 
-    Double getTotalAmountWithVat() {
+    public Double getTotalAmountWithVat() {
         return getTotalAmountWithoutVat() == null ? null : getTotalAmountWithoutVat() * 1.2;
     }
-
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Order order)) return false;
-        return Objects.equals(id, order.id) && Objects.equals(reference, order.reference) && Objects.equals(creationDatetime, order.creationDatetime) && Objects.equals(dishOrderList, order.dishOrderList);
+        return Objects.equals(id, order.id) &&
+                Objects.equals(reference, order.reference) &&
+                Objects.equals(creationDatetime, order.creationDatetime) &&
+                Objects.equals(dishOrderList, order.dishOrderList);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(id, reference, creationDatetime, dishOrderList);
+    }
+
+    @Override
+    public String toString() {
+        return "Order{" +
+                "id=" + id +
+                ", totalAmountWithoutVat=" + getTotalAmountWithoutVat() +
+                ", totalAmountWithVat=" + getTotalAmountWithVat() +
+                ", reference='" + reference + '\'' +
+                ", creationDatetime=" + creationDatetime +
+                ", dishOrderList=" + dishOrderList +
+                '}';
     }
 }

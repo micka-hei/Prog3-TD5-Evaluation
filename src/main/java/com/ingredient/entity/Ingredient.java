@@ -1,3 +1,5 @@
+package com.ingredient.entity;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -57,13 +59,6 @@ public class Ingredient {
         this.price = price;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        Ingredient that = (Ingredient) o;
-        return Objects.equals(id, that.id) && Objects.equals(name, that.name) && category == that.category && Objects.equals(price, that.price);
-    }
-
     public List<StockMovement> getStockMovementList() {
         return stockMovementList;
     }
@@ -74,8 +69,10 @@ public class Ingredient {
 
     public StockValue getStockValueAt(Instant t) {
         if (stockMovementList == null) return null;
+
         Map<Unit, List<StockMovement>> unitSet = stockMovementList.stream()
                 .collect(Collectors.groupingBy(stockMovement -> stockMovement.getValue().getUnit()));
+
         if (unitSet.keySet().size() > 1) {
             throw new RuntimeException("Multiple unit found and not handle for conversion");
         }
@@ -83,10 +80,12 @@ public class Ingredient {
         List<StockMovement> stockMovements = stockMovementList.stream()
                 .filter(stockMovement -> !stockMovement.getCreationDatetime().isAfter(t))
                 .toList();
+
         double movementIn = stockMovements.stream()
                 .filter(stockMovement -> stockMovement.getType().equals(MovementTypeEnum.IN))
                 .flatMapToDouble(stockMovement -> DoubleStream.of(stockMovement.getValue().getQuantity()))
                 .sum();
+
         double movementOut = stockMovements.stream()
                 .filter(stockMovement -> stockMovement.getType().equals(MovementTypeEnum.OUT))
                 .flatMapToDouble(stockMovement -> DoubleStream.of(stockMovement.getValue().getQuantity()))
@@ -97,6 +96,16 @@ public class Ingredient {
         stockValue.setUnit(unitSet.keySet().stream().findFirst().get());
 
         return stockValue;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Ingredient that = (Ingredient) o;
+        return Objects.equals(id, that.id) &&
+                Objects.equals(name, that.name) &&
+                category == that.category &&
+                Objects.equals(price, that.price);
     }
 
     @Override

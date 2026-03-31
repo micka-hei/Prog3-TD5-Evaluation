@@ -1,3 +1,5 @@
+package com.ingredient.entity;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -26,7 +28,6 @@ public class Dish {
         }
         this.dishIngredients = dishIngredients;
     }
-
 
     public Double getPrice() {
         return price;
@@ -72,11 +73,21 @@ public class Dish {
         this.dishType = dishType;
     }
 
+    public Double getGrossMargin() {
+        if (price == null) {
+            throw new RuntimeException("Price is null");
+        }
+        return price - getDishCost();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Dish dish = (Dish) o;
-        return Objects.equals(id, dish.id) && Objects.equals(name, dish.name) && dishType == dish.dishType && Objects.equals(dishIngredients, dish.dishIngredients);
+        return Objects.equals(id, dish.id) &&
+                Objects.equals(name, dish.name) &&
+                dishType == dish.dishType &&
+                Objects.equals(dishIngredients, dish.dishIngredients);
     }
 
     @Override
@@ -95,12 +106,5 @@ public class Dish {
                 ", grossMargin=" + getGrossMargin() +
                 ", ingredients=" + dishIngredients +
                 '}';
-    }
-
-    public Double getGrossMargin() {
-        if (price == null) {
-            throw new RuntimeException("Price is null");
-        }
-        return price - getDishCost();
     }
 }

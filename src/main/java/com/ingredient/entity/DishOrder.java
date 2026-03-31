@@ -1,3 +1,5 @@
+package com.ingredient.entity;
+
 import java.util.Objects;
 
 public class DishOrder {
@@ -29,11 +31,12 @@ public class DishOrder {
         this.quantity = quantity;
     }
 
-
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof DishOrder dishOrder)) return false;
-        return Objects.equals(id, dishOrder.id) && Objects.equals(dish, dishOrder.dish) && Objects.equals(quantity, dishOrder.quantity);
+        return Objects.equals(id, dishOrder.id) &&
+                Objects.equals(dish, dishOrder.dish) &&
+                Objects.equals(quantity, dishOrder.quantity);
     }
 
     @Override
