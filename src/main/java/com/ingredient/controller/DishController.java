@@ -3,6 +3,7 @@ package com.ingredient.controller;
 import com.ingredient.datasource.DataSource;
 import com.ingredient.dto.DishDTO;
 import com.ingredient.dto.DishIngredientDTO;
+import com.ingredient.dto.IngredientDTO;
 import com.ingredient.entity.*;
 import com.ingredient.repository.DishRepository;
 import com.ingredient.repository.IngredientRepository;
@@ -72,6 +73,35 @@ public class DishController {
             }
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
+    }
+
+    @GetMapping("/{id}/ingredients")
+    public ResponseEntity<?> getDishIngredients(
+            @PathVariable Integer id,
+            @RequestParam(required = false) String ingredientName,
+            @RequestParam(required = false) Integer ingredientPriceAround) {
+
+        try {
+            // Vérifier l'existence du plat
+            dishRepository.findById(id);
+        } catch (RuntimeException e) {
+            if (e.getMessage().contains("not found")) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("Dish.id=" + id + " is not found");
+            }
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(e.getMessage());
+        }
+
+        List<Ingredient> ingredients = dishRepository.findIngredientsByDishIdWithFilters(
+                id, ingredientName, ingredientPriceAround);
+
+
+        List<IngredientDTO> dtos = ingredients.stream()
+                .map(i -> new IngredientDTO(i.getId(), i.getName(), i.getCategory(), i.getPrice()))
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(dtos);
     }
 
     private DishDTO convertToDTO(Dish dish) {

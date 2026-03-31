@@ -144,6 +144,63 @@ public class DishRepository {
         }
     }
 
+    public List<Ingredient> findIngredientsByDishIdWithFilters(
+            Integer dishId, String ingredientName, Integer ingredientPriceAround) {
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT i.id, i.name, i.price, i.category " +
+                        "FROM ingredient i " +
+                        "JOIN dish_ingredient di ON di.id_ingredient = i.id " +
+                        "WHERE di.id_dish = ? "
+        );
+
+        List<Object> params = new ArrayList<>();
+        params.add(dishId);
+
+        if (ingredientName != null && !ingredientName.trim().isEmpty()) {
+            sql.append(" AND i.name ILIKE ? ");
+            params.add("%" + ingredientName + "%");
+        }
+
+        if (ingredientPriceAround != null) {
+            double price = ingredientPriceAround.doubleValue();
+            sql.append(" AND i.price BETWEEN ? AND ? ");
+            params.add(price - 50.0);
+            params.add(price + 50.0);
+        }
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            for (int i = 0; i < params.size(); i++) {
+                Object param = params.get(i);
+                if (param instanceof String) {
+                    ps.setString(i + 1, (String) param);
+                } else if (param instanceof Integer) {
+                    ps.setInt(i + 1, (Integer) param);
+                } else if (param instanceof Double) {
+                    ps.setDouble(i + 1, (Double) param);
+                }
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                List<Ingredient> ingredients = new ArrayList<>();
+                while (rs.next()) {
+                    Ingredient ing = new Ingredient();
+                    ing.setId(rs.getInt("id"));
+                    ing.setName(rs.getString("name"));
+                    ing.setPrice(rs.getDouble("price"));
+                    ing.setCategory(CategoryEnum.valueOf(rs.getString("category")));
+                    ing.setStockMovementList(null);
+                    ingredients.add(ing);
+                }
+                return ingredients;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error fetching filtered ingredients for dish " + dishId, e);
+        }
+    }
+
     private void detachIngredients(Connection conn, List<DishIngredient> dishIngredients) {
         Map<Integer, List<DishIngredient>> dishIngredientsGroupByDishId = dishIngredients.stream()
                 .collect(Collectors.groupingBy(dishIngredient -> dishIngredient.getDish().getId()));
